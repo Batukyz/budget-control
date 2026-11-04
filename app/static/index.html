@@ -6001,6 +6001,24 @@
           </div>
 
           <div class="analytics-cards-stack" style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Analytics KPI Summary Banner -->
+            <div class="planning-summary-grid" id="analytics-summary-banner" style="margin-bottom:0;">
+              <div class="planning-summary-card">
+                <div class="planning-summary-label">Tasarruf Oranı</div>
+                <div class="planning-summary-val" id="analytics-sum-savings-rate">%0,0</div>
+                <div class="planning-summary-sub" id="analytics-sum-net">Net: ₺0,00</div>
+              </div>
+              <div class="planning-summary-card">
+                <div class="planning-summary-label">Ortalama Harcama</div>
+                <div class="planning-summary-val" id="analytics-sum-avg-expense">₺0,00</div>
+                <div class="planning-summary-sub" id="analytics-sum-tx-count">0 gider / 0 toplam</div>
+              </div>
+              <div class="planning-summary-card">
+                <div class="planning-summary-label">En Çok Harcanan</div>
+                <div class="planning-summary-val" id="analytics-sum-top-category">-</div>
+                <div class="planning-summary-sub" id="analytics-sum-largest-expense">Maks: ₺0,00</div>
+              </div>
+            </div>
             <!-- Category Spending Breakdown -->
             <div class="card" id="category-chart-card">
               <div class="section-header-row">
@@ -9599,6 +9617,7 @@ const DONUT_PALETTE = [
 let currentCategoryChartType = "expense";
 
 async function loadCategoryChart() {
+  loadAnalyticsSummary();
   const card = document.getElementById("category-chart-card");
   const container = document.getElementById("category-chart");
   const subtitleEl = document.getElementById("category-chart-subtitle");
@@ -9719,6 +9738,45 @@ if (catChartExpenseBtn && catChartIncomeBtn) {
     catChartExpenseBtn.classList.remove("active");
     loadCategoryChart();
   });
+}
+
+async function loadAnalyticsSummary() {
+  const savingsRateEl = document.getElementById("analytics-sum-savings-rate");
+  const netEl = document.getElementById("analytics-sum-net");
+  const avgExpenseEl = document.getElementById("analytics-sum-avg-expense");
+  const txCountEl = document.getElementById("analytics-sum-tx-count");
+  const topCategoryEl = document.getElementById("analytics-sum-top-category");
+  const largestExpenseEl = document.getElementById("analytics-sum-largest-expense");
+  if (!savingsRateEl) return;
+
+  const monthParam = getSelectedOverviewMonthParam();
+  const url = monthParam ? `/reports/summary?month=${encodeURIComponent(monthParam)}` : "/reports/summary";
+  const data = await apiRead(url);
+  if (!data) return;
+
+  const rate = data.savings_rate || 0;
+  savingsRateEl.textContent = `%${rate.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+  if ((data.net_savings || 0) >= 0) {
+    savingsRateEl.style.color = "var(--income, #10b981)";
+  } else {
+    savingsRateEl.style.color = "var(--expense, #ef4444)";
+  }
+
+  if (netEl) {
+    netEl.textContent = `Net: ${formatCurrencyTr(data.net_savings || 0)}`;
+  }
+  if (avgExpenseEl) {
+    avgExpenseEl.textContent = formatCurrencyTr(data.average_expense || 0);
+  }
+  if (txCountEl) {
+    txCountEl.textContent = `${data.expense_count || 0} gider / ${data.transaction_count || 0} toplam`;
+  }
+  if (topCategoryEl) {
+    topCategoryEl.textContent = data.top_expense_category || "-";
+  }
+  if (largestExpenseEl) {
+    largestExpenseEl.textContent = data.largest_expense != null ? `Maks: ${formatCurrencyTr(data.largest_expense)}` : "Maks: -";
+  }
 }
 
 async function loadTrendChart() {

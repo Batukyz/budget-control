@@ -90,3 +90,62 @@ def test_category_breakdown_scoped_to_owner(make_authed_client):
 
     response = alice.get("/reports/category-breakdown")
     assert response.json() == [{"category": "Market", "amount": 100}]
+
+
+def test_report_summary_requires_auth(anon_client):
+    assert anon_client.get("/reports/summary").status_code == 401
+
+
+def test_report_summary_empty_month(client):
+    response = client.get("/reports/summary")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_income"] == 0.0
+    assert data["total_expense"] == 0.0
+    assert data["net_savings"] == 0.0
+    assert data["savings_rate"] == 0.0
+    assert data["transaction_count"] == 0
+    assert data["income_count"] == 0
+    assert data["expense_count"] == 0
+    assert data["average_expense"] == 0.0
+    assert data["largest_expense"] is None
+    assert data["top_expense_category"] is None
+
+
+def test_report_summary_calculations(client):
+    client.post("/transactions", json={"amount": 5000, "type": "income", "occurred_on": THIS_MONTH})
+    client.post("/transactions", json={"amount": 3000, "type": "income", "occurred_on": THIS_MONTH})
+    client.post("/transactions", json={"amount": 1200, "type": "expense", "category": "Market", "occurred_on": THIS_MONTH})
+    client.post("/transactions", json={"amount": 800, "type": "expense", "category": "Fatura", "occurred_on": THIS_MONTH})
+    client.post("/transactions", json={"amount": 2000, "type": "expense", "category": "Kira", "occurred_on": THIS_MONTH})
+
+    response = client.get("/reports/summary")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_income"] == 8000.0
+    assert data["total_expense"] == 4000.0
+    assert data["net_savings"] == 4000.0
+    assert data["savings_rate"] == 50.0
+    assert data["transaction_count"] == 5
+    assert data["income_count"] == 2
+    assert data["expense_count"] == 3
+    assert data["average_expense"] == 1333.33
+    assert data["largest_expense"] == 2000.0
+    assert data["top_expense_category"] == "Kira"
+
+
+def test_report_summary_rejects_bad_month_format(client):
+    response = client.get("/reports/summary", params={"month": "bad-month"})
+    assert response.status_code == 400
+
+
+def test_report_summary_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_summary@example.com")
+    bob = make_authed_client(email="bob_summary@example.com")
+
+    alice.post("/transactions", json={"amount": 1000, "type": "income", "occurred_on": THIS_MONTH})
+    bob.post("/transactions", json={"amount": 5000, "type": "income", "occurred_on": THIS_MONTH})
+
+    res = alice.get("/reports/summary")
+    assert res.status_code == 200
+    assert res.json()["total_income"] == 1000.0

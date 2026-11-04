@@ -1173,6 +1173,66 @@ def category_breakdown(
     ]
 
 
+@app.get("/reports/summary", response_model=schemas.ReportSummaryOut)
+def report_summary(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    month: Optional[str] = Query(None, description="Format: YYYY-MM"),
+):
+    month_start, month_end = _resolve_month_range(month)
+    month_key = f"{month_start.year:04d}-{month_start.month:02d}"
+
+    txs = (
+        db.query(models.Transaction)
+        .filter(
+            models.Transaction.owner_id == current_user.id,
+            models.Transaction.occurred_on >= month_start,
+            models.Transaction.occurred_on <= month_end,
+        )
+        .all()
+    )
+
+    total_income = 0.0
+    total_expense = 0.0
+    income_count = 0
+    expense_count = 0
+    largest_expense = None
+    category_totals: dict[str, float] = {}
+
+    for t in txs:
+        if t.type == "income":
+            total_income += t.amount
+            income_count += 1
+        elif t.type == "expense":
+            total_expense += t.amount
+            expense_count += 1
+            if largest_expense is None or t.amount > largest_expense:
+                largest_expense = t.amount
+            cat = t.category or "Diğer"
+            category_totals[cat] = category_totals.get(cat, 0.0) + t.amount
+
+    net_savings = total_income - total_expense
+    savings_rate = round((net_savings / total_income * 100), 2) if total_income > 0 else 0.0
+    average_expense = round(total_expense / expense_count, 2) if expense_count > 0 else 0.0
+    top_expense_category = (
+        max(category_totals.items(), key=lambda kv: kv[1])[0] if category_totals else None
+    )
+
+    return schemas.ReportSummaryOut(
+        month=month_key,
+        total_income=round(total_income, 2),
+        total_expense=round(total_expense, 2),
+        net_savings=round(net_savings, 2),
+        savings_rate=savings_rate,
+        transaction_count=len(txs),
+        income_count=income_count,
+        expense_count=expense_count,
+        average_expense=average_expense,
+        largest_expense=round(largest_expense, 2) if largest_expense is not None else None,
+        top_expense_category=top_expense_category,
+    )
+
+
 def _get_owned_budget(budget_id: int, owner_id: int, db: Session) -> models.BudgetLimit:
     budget = (
         db.query(models.BudgetLimit)

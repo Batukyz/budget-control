@@ -233,6 +233,20 @@ class MonthlyTrendItem(BaseModel):
     expense: float
 
 
+class ReportSummaryOut(BaseModel):
+    month: str
+    total_income: float
+    total_expense: float
+    net_savings: float
+    savings_rate: float
+    transaction_count: int
+    income_count: int
+    expense_count: int
+    average_expense: float
+    largest_expense: Optional[float] = None
+    top_expense_category: Optional[str] = None
+
+
 class BudgetLimitCreate(BaseModel):
     category: Optional[str] = Field(default=None, max_length=100)
     monthly_limit: float = Field(gt=0)
