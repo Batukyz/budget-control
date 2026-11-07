@@ -235,6 +235,19 @@ class CategoryOut(BaseModel):
     created_at: datetime
 
 
+class CategoryMerge(BaseModel):
+    source_category: str = Field(min_length=1, max_length=100)
+    target_category: str = Field(min_length=1, max_length=100)
+
+
+class CategoryMergeOut(BaseModel):
+    source_category: str
+    target_category: str
+    updated_transactions: int
+    updated_subscriptions: int
+    updated_recurring: int
+
+
 class CategoryBreakdownItem(BaseModel):
     category: str
     amount: float

@@ -1488,6 +1488,73 @@ def delete_category(
     db.commit()
 
 
+@app.post("/categories/merge", response_model=schemas.CategoryMergeOut)
+def merge_categories(
+    payload: schemas.CategoryMerge,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    src = payload.source_category.strip()
+    tgt = payload.target_category.strip()
+    if _normalize_category(src) == _normalize_category(tgt):
+        raise HTTPException(status_code=400, detail="Kaynak ve hedef kategori aynı olamaz")
+
+    src_norm = _normalize_category(src)
+
+    tx_count = (
+        db.query(models.Transaction)
+        .filter(
+            models.Transaction.owner_id == current_user.id,
+            func.lower(func.trim(models.Transaction.category)) == src_norm,
+        )
+        .update({"category": tgt}, synchronize_session=False)
+    )
+
+    sub_count = (
+        db.query(models.Subscription)
+        .filter(
+            models.Subscription.owner_id == current_user.id,
+            func.lower(func.trim(models.Subscription.category)) == src_norm,
+        )
+        .update({"category": tgt}, synchronize_session=False)
+    )
+
+    rec_count = (
+        db.query(models.RecurringTransaction)
+        .filter(
+            models.RecurringTransaction.owner_id == current_user.id,
+            func.lower(func.trim(models.RecurringTransaction.category)) == src_norm,
+        )
+        .update({"category": tgt}, synchronize_session=False)
+    )
+
+    db.query(models.BudgetLimit).filter(
+        models.BudgetLimit.owner_id == current_user.id,
+        func.lower(func.trim(models.BudgetLimit.category)) == src_norm,
+    ).update({"category": tgt}, synchronize_session=False)
+
+    source_cat_record = (
+        db.query(models.Category)
+        .filter(
+            models.Category.owner_id == current_user.id,
+            func.lower(func.trim(models.Category.name)) == src_norm,
+        )
+        .first()
+    )
+    if source_cat_record:
+        db.delete(source_cat_record)
+
+    db.commit()
+
+    return schemas.CategoryMergeOut(
+        source_category=src,
+        target_category=tgt,
+        updated_transactions=tx_count,
+        updated_subscriptions=sub_count,
+        updated_recurring=rec_count,
+    )
+
+
 def _next_occurrence_of_day(today: date, day: int) -> date:
     """The next date (today included) that falls on the given day-of-month."""
     this_month_day = min(day, calendar.monthrange(today.year, today.month)[1])

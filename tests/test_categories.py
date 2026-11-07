@@ -82,3 +82,50 @@ def test_categories_scoped_to_owner(make_authed_client):
     categories = alice.get("/categories").json()
     assert len(categories) == 1
     assert categories[0]["name"] == "Market"
+
+
+def test_merge_categories_updates_transactions_and_subscriptions(client):
+    client.post("/categories", json={"name": "Restoran"})
+    client.post("/categories", json={"name": "Yemek"})
+
+    t1 = client.post("/transactions", json={"amount": 100, "type": "expense", "category": "Restoran"}).json()
+    t2 = client.post("/transactions", json={"amount": 200, "type": "expense", "category": "Yemek"}).json()
+    sub = client.post("/subscriptions", json={"name": "Yemekhane", "amount": 500, "category": "Restoran", "billing_cycle": "monthly", "next_due_date": "2026-12-01"}).json()
+
+    res = client.post("/categories/merge", json={"source_category": "Restoran", "target_category": "Yemek"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["updated_transactions"] == 1
+    assert data["updated_subscriptions"] == 1
+
+    # Check that t1 now has category Yemek
+    updated_t1 = client.get(f"/transactions/{t1['id']}").json()
+    assert updated_t1["category"] == "Yemek"
+
+    # Check that subscription now has category Yemek
+    updated_sub = client.get(f"/subscriptions/{sub['id']}").json()
+    assert updated_sub["category"] == "Yemek"
+
+    # Check that Restoran category was deleted from managed categories
+    cats = client.get("/categories").json()
+    assert [c["name"] for c in cats] == ["Yemek"]
+
+
+def test_merge_categories_rejects_same_source_and_target(client):
+    res = client.post("/categories/merge", json={"source_category": "Market", "target_category": "  market "})
+    assert res.status_code == 400
+
+
+def test_merge_categories_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_merge@example.com")
+    bob = make_authed_client(email="bob_merge@example.com")
+
+    t_bob = bob.post("/transactions", json={"amount": 150, "type": "expense", "category": "Kafe"}).json()
+
+    # Alice merges Kafe -> Kahve
+    res = alice.post("/categories/merge", json={"source_category": "Kafe", "target_category": "Kahve"})
+    assert res.status_code == 200
+    assert res.json()["updated_transactions"] == 0
+
+    # Bob's transaction is unchanged
+    assert bob.get(f"/transactions/{t_bob['id']}").json()["category"] == "Kafe"
