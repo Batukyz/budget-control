@@ -286,3 +286,58 @@ def test_duplicate_transaction_scoped_to_owner(make_authed_client):
     res = bob.post(f"/transactions/{tx['id']}/duplicate")
     assert res.status_code == 404
 
+
+def test_batch_delete_transactions_success(client):
+    tx1 = client.post("/transactions", json={"amount": 10, "type": "expense"}).json()
+    tx2 = client.post("/transactions", json={"amount": 20, "type": "expense"}).json()
+    tx3 = client.post("/transactions", json={"amount": 30, "type": "income"}).json()
+
+    res = client.post("/transactions/batch-delete", json={"transaction_ids": [tx1["id"], tx2["id"]]})
+    assert res.status_code == 200
+    assert res.json()["deleted_count"] == 2
+
+    # Verify tx1 and tx2 are gone, tx3 remains
+    assert client.get(f"/transactions/{tx1['id']}").status_code == 404
+    assert client.get(f"/transactions/{tx2['id']}").status_code == 404
+    assert client.get(f"/transactions/{tx3['id']}").status_code == 200
+
+
+def test_batch_delete_transactions_adjusts_card_debts(client):
+    card = client.post(
+        "/credit-cards",
+        json={"bank_name": "İş Bankası", "card_name": "Maximum", "limit_amount": 20000, "statement_day": 15, "due_day": 25},
+    ).json()
+
+    tx1 = client.post("/transactions", json={"amount": 400, "type": "expense", "credit_card_id": card["id"]}).json()
+    tx2 = client.post("/transactions", json={"amount": 600, "type": "expense", "credit_card_id": card["id"]}).json()
+
+    card_info = client.get(f"/credit-cards/{card['id']}").json()
+    assert card_info["current_debt"] == 1000.0
+
+    res = client.post("/transactions/batch-delete", json={"transaction_ids": [tx1["id"]]})
+    assert res.status_code == 200
+    assert res.json()["deleted_count"] == 1
+
+    card_info = client.get(f"/credit-cards/{card['id']}").json()
+    assert card_info["current_debt"] == 600.0
+
+
+def test_batch_delete_transactions_handles_foreign_or_missing_ids(make_authed_client):
+    alice = make_authed_client(email="alice_batch@example.com")
+    bob = make_authed_client(email="bob_batch@example.com")
+
+    tx_bob = bob.post("/transactions", json={"amount": 100, "type": "income"}).json()
+
+    # Alice tries to delete Bob's tx and a non-existent tx
+    res = alice.post("/transactions/batch-delete", json={"transaction_ids": [tx_bob["id"], 99999]})
+    assert res.status_code == 200
+    assert res.json()["deleted_count"] == 0
+
+    # Bob's transaction is untouched
+    assert bob.get(f"/transactions/{tx_bob['id']}").status_code == 200
+
+
+def test_batch_delete_transactions_rejects_empty_list(client):
+    res = client.post("/transactions/batch-delete", json={"transaction_ids": []})
+    assert res.status_code == 422
+

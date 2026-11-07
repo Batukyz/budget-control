@@ -816,6 +816,32 @@ def delete_transaction(
     db.commit()
 
 
+@app.post("/transactions/batch-delete", response_model=schemas.TransactionBatchDeleteOut)
+def batch_delete_transactions(
+    payload: schemas.TransactionBatchDelete,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    transactions = (
+        db.query(models.Transaction)
+        .filter(
+            models.Transaction.owner_id == current_user.id,
+            models.Transaction.id.in_(payload.transaction_ids),
+        )
+        .all()
+    )
+    if not transactions:
+        return schemas.TransactionBatchDeleteOut(deleted_count=0)
+
+    for tx in transactions:
+        if tx.credit_card_id is not None and tx.type == "expense":
+            _adjust_card_debt(db, tx.credit_card_id, -tx.amount)
+        db.delete(tx)
+
+    db.commit()
+    return schemas.TransactionBatchDeleteOut(deleted_count=len(transactions))
+
+
 def _get_owned_recurring_transaction(
     recurring_id: int, owner_id: int, db: Session
 ) -> models.RecurringTransaction:

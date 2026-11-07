@@ -92,6 +92,14 @@ class TransactionDuplicate(BaseModel):
     note: Optional[str] = Field(default=None, max_length=1000)
 
 
+class TransactionBatchDelete(BaseModel):
+    transaction_ids: list[int] = Field(min_length=1)
+
+
+class TransactionBatchDeleteOut(BaseModel):
+    deleted_count: int
+
+
 class TransactionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
