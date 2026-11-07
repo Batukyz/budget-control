@@ -214,3 +214,75 @@ def test_export_transactions_with_filters(client):
     assert len(lines) == 2
     assert "75" in lines[1]
 
+
+def test_duplicate_transaction_defaults_to_today(client):
+    created = client.post(
+        "/transactions",
+        json={"amount": 150.0, "type": "expense", "category": "Market", "note": "Haftalık alışveriş", "occurred_on": "2026-01-01"},
+    ).json()
+
+    res = client.post(f"/transactions/{created['id']}/duplicate")
+    assert res.status_code == 201
+    dup = res.json()
+    assert dup["id"] != created["id"]
+    assert dup["amount"] == 150.0
+    assert dup["type"] == "expense"
+    assert dup["category"] == "Market"
+    assert dup["note"] == "Haftalık alışveriş"
+    assert dup["occurred_on"] == date.today().isoformat()
+
+
+def test_duplicate_transaction_with_custom_date_and_note(client):
+    created = client.post(
+        "/transactions",
+        json={"amount": 2500.0, "type": "income", "category": "Freelance", "note": "Ön ödeme"},
+    ).json()
+
+    res = client.post(
+        f"/transactions/{created['id']}/duplicate",
+        json={"occurred_on": "2026-05-15", "note": "Kalan bakiye ödemesi"},
+    )
+    assert res.status_code == 201
+    dup = res.json()
+    assert dup["amount"] == 2500.0
+    assert dup["occurred_on"] == "2026-05-15"
+    assert dup["note"] == "Kalan bakiye ödemesi"
+
+
+def test_duplicate_transaction_not_found(client):
+    res = client.post("/transactions/99999/duplicate")
+    assert res.status_code == 404
+
+
+def test_duplicate_transaction_increases_credit_card_debt(client):
+    card = client.post(
+        "/credit-cards",
+        json={"bank_name": "Garanti", "card_name": "Bonus", "limit_amount": 10000, "statement_day": 1, "due_day": 10},
+    ).json()
+
+    tx = client.post(
+        "/transactions",
+        json={"amount": 300.0, "type": "expense", "credit_card_id": card["id"]},
+    ).json()
+
+    # Initial debt is 300
+    card_info = client.get(f"/credit-cards/{card['id']}").json()
+    assert card_info["current_debt"] == 300.0
+
+    # Duplicate tx
+    dup = client.post(f"/transactions/{tx['id']}/duplicate").json()
+    assert dup["credit_card_id"] == card["id"]
+
+    # Debt should now be 600
+    card_info = client.get(f"/credit-cards/{card['id']}").json()
+    assert card_info["current_debt"] == 600.0
+
+
+def test_duplicate_transaction_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_dup@example.com")
+    bob = make_authed_client(email="bob_dup@example.com")
+
+    tx = alice.post("/transactions", json={"amount": 50, "type": "expense"}).json()
+    res = bob.post(f"/transactions/{tx['id']}/duplicate")
+    assert res.status_code == 404
+

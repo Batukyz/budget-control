@@ -87,6 +87,11 @@ class TransactionUpdate(BaseModel):
     installment_plan_id: Optional[int] = None
 
 
+class TransactionDuplicate(BaseModel):
+    occurred_on: Optional[date] = None
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
 class TransactionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

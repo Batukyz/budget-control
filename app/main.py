@@ -735,6 +735,38 @@ def get_transaction(
     return _get_owned_transaction(transaction_id, current_user.id, db)
 
 
+@app.post("/transactions/{transaction_id}/duplicate", response_model=schemas.TransactionOut, status_code=201)
+def duplicate_transaction(
+    transaction_id: int,
+    payload: Optional[schemas.TransactionDuplicate] = None,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    original = _get_owned_transaction(transaction_id, current_user.id, db)
+    new_date = payload.occurred_on if (payload and payload.occurred_on is not None) else date.today()
+    new_note = payload.note if (payload and payload.note is not None) else original.note
+
+    if original.credit_card_id is not None and original.type == "expense":
+        card = _get_owned_credit_card(original.credit_card_id, current_user.id, db)
+        card.current_debt += original.amount
+
+    cloned = models.Transaction(
+        owner_id=current_user.id,
+        amount=original.amount,
+        type=original.type,
+        category=original.category,
+        note=new_note,
+        occurred_on=new_date,
+        credit_card_id=original.credit_card_id,
+        installment_plan_id=None,
+        recurring_transaction_id=None,
+    )
+    db.add(cloned)
+    db.commit()
+    db.refresh(cloned)
+    return cloned
+
+
 @app.put("/transactions/{transaction_id}", response_model=schemas.TransactionOut)
 def update_transaction(
     transaction_id: int,
