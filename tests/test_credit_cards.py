@@ -163,3 +163,73 @@ def test_pay_credit_card_debt_scoped_to_owner(make_authed_client):
 
     res = bob.post(f"/credit-cards/{card['id']}/pay-debt", json={"amount": 100.0})
     assert res.status_code == 404
+
+
+
+def test_credit_cards_summary_requires_auth(anon_client):
+    assert anon_client.get("/credit-cards/summary").status_code == 401
+
+
+def test_credit_cards_summary_empty(client):
+    res = client.get("/credit-cards/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total_cards"] == 0
+    assert data["total_limit"] == 0.0
+    assert data["total_debt"] == 0.0
+    assert data["total_available_limit"] == 0.0
+    assert data["total_installment_debt"] == 0.0
+    assert data["total_active_installments"] == 0
+    assert data["overall_utilization_rate"] == 0.0
+    assert data["next_payment_due"] is None
+    assert data["next_statement"] is None
+
+
+def test_credit_cards_summary_calculations(client):
+    # Card 1: 50,000 limit, 10,000 debt (20% utilization)
+    client.post(
+        "/credit-cards",
+        json={"bank_name": "Garanti", "card_name": "Bonus", "limit_amount": 50000.0, "current_debt": 10000.0, "statement_day": 10, "due_day": 20},
+    )
+    # Card 2: 50,000 limit, 20,000 debt (40% utilization)
+    client.post(
+        "/credit-cards",
+        json={"bank_name": "Yapı Kredi", "card_name": "World", "limit_amount": 50000.0, "current_debt": 20000.0, "statement_day": 15, "due_day": 25},
+    )
+
+    res = client.get("/credit-cards/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total_cards"] == 2
+    assert data["total_limit"] == 100000.0
+    assert data["total_debt"] == 30000.0
+    assert data["total_available_limit"] == 70000.0
+    # 30,000 / 100,000 = 30.0%
+    assert data["overall_utilization_rate"] == 30.0
+    assert data["next_payment_due"] is not None
+    assert data["next_statement"] is not None
+
+
+def test_credit_cards_summary_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_cc_sum@example.com")
+    bob = make_authed_client(email="bob_cc_sum@example.com")
+
+    alice.post(
+        "/credit-cards",
+        json={"bank_name": "Alice Bank", "limit_amount": 10000.0, "current_debt": 2000.0, "statement_day": 1, "due_day": 10},
+    )
+    bob.post(
+        "/credit-cards",
+        json={"bank_name": "Bob Bank", "limit_amount": 50000.0, "current_debt": 15000.0, "statement_day": 1, "due_day": 10},
+    )
+
+    alice_sum = alice.get("/credit-cards/summary").json()
+    bob_sum = bob.get("/credit-cards/summary").json()
+
+    assert alice_sum["total_cards"] == 1
+    assert alice_sum["total_debt"] == 2000.0
+    assert alice_sum["overall_utilization_rate"] == 20.0
+
+    assert bob_sum["total_cards"] == 1
+    assert bob_sum["total_debt"] == 15000.0
+    assert bob_sum["overall_utilization_rate"] == 30.0

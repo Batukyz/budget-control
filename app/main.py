@@ -1700,6 +1700,64 @@ def list_credit_cards(
     return [_credit_card_to_out(c) for c in cards]
 
 
+@app.get("/credit-cards/summary", response_model=schemas.CreditCardSummaryOut)
+def get_credit_cards_summary(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    cards = (
+        db.query(models.CreditCard)
+        .filter(models.CreditCard.owner_id == current_user.id)
+        .order_by(models.CreditCard.id.asc())
+        .all()
+    )
+    card_outs = [_credit_card_to_out(c) for c in cards]
+
+    total_limit = sum(c.limit_amount for c in card_outs)
+    total_debt = sum(c.current_debt for c in card_outs)
+    total_available = sum(c.available_limit for c in card_outs)
+    total_installment_debt = sum(c.total_installment_debt for c in card_outs)
+    total_active_installments = sum(c.active_installment_count for c in card_outs)
+
+    overall_utilization = (
+        round((total_debt / total_limit) * 100, 1) if total_limit > 0 else 0.0
+    )
+
+    next_payment = None
+    cards_with_debt = [c for c in card_outs if c.current_debt > 0]
+    if cards_with_debt:
+        closest_due = min(cards_with_debt, key=lambda c: c.next_due_date)
+        next_payment = schemas.CreditCardUpcomingPayment(
+            card_id=closest_due.id,
+            bank_name=closest_due.bank_name,
+            card_name=closest_due.card_name,
+            current_debt=closest_due.current_debt,
+            due_date=closest_due.next_due_date,
+        )
+
+    next_statement = None
+    if card_outs:
+        closest_stmt = min(card_outs, key=lambda c: c.next_statement_date)
+        next_statement = schemas.CreditCardUpcomingStatement(
+            card_id=closest_stmt.id,
+            bank_name=closest_stmt.bank_name,
+            card_name=closest_stmt.card_name,
+            statement_date=closest_stmt.next_statement_date,
+        )
+
+    return schemas.CreditCardSummaryOut(
+        total_cards=len(card_outs),
+        total_limit=round(total_limit, 2),
+        total_debt=round(total_debt, 2),
+        total_available_limit=round(total_available, 2),
+        total_installment_debt=round(total_installment_debt, 2),
+        total_active_installments=total_active_installments,
+        overall_utilization_rate=overall_utilization,
+        next_payment_due=next_payment,
+        next_statement=next_statement,
+    )
+
+
 @app.get("/credit-cards/{card_id}", response_model=schemas.CreditCardOut)
 def get_credit_card(
     card_id: int,

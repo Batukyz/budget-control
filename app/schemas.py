@@ -365,6 +365,33 @@ class CreditCardOut(BaseModel):
     active_installment_count: int = 0
 
 
+class CreditCardUpcomingPayment(BaseModel):
+    card_id: int
+    bank_name: str
+    card_name: Optional[str] = None
+    current_debt: float
+    due_date: date
+
+
+class CreditCardUpcomingStatement(BaseModel):
+    card_id: int
+    bank_name: str
+    card_name: Optional[str] = None
+    statement_date: date
+
+
+class CreditCardSummaryOut(BaseModel):
+    total_cards: int
+    total_limit: float
+    total_debt: float
+    total_available_limit: float
+    total_installment_debt: float
+    total_active_installments: int
+    overall_utilization_rate: float
+    next_payment_due: Optional[CreditCardUpcomingPayment] = None
+    next_statement: Optional[CreditCardUpcomingStatement] = None
+
+
 class CreditCardPayDebt(BaseModel):
     amount: float = Field(gt=0)
     occurred_on: Optional[date] = None
