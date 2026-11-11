@@ -1357,6 +1357,81 @@ def report_summary(
     )
 
 
+@app.get("/reports/daily-spending", response_model=schemas.DailySpendingReportOut)
+def daily_spending_report(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    month: Optional[str] = Query(None, description="Format: YYYY-MM"),
+):
+    month_start, month_end = _resolve_month_range(month)
+    month_key = f"{month_start.year:04d}-{month_start.month:02d}"
+    days_in_month = month_end.day
+
+    txs = (
+        db.query(models.Transaction)
+        .filter(
+            models.Transaction.owner_id == current_user.id,
+            models.Transaction.occurred_on >= month_start,
+            models.Transaction.occurred_on <= month_end,
+        )
+        .all()
+    )
+
+    daily_data = {
+        date(month_start.year, month_start.month, d): {"income": 0.0, "expense": 0.0}
+        for d in range(1, days_in_month + 1)
+    }
+
+    for t in txs:
+        if t.occurred_on in daily_data:
+            if t.type == "income":
+                daily_data[t.occurred_on]["income"] += t.amount
+            elif t.type == "expense":
+                daily_data[t.occurred_on]["expense"] += t.amount
+
+    total_income = 0.0
+    total_expense = 0.0
+    peak_day = None
+    peak_amount = 0.0
+
+    daily_records = []
+    for cur_date in sorted(daily_data.keys()):
+        inc = round(daily_data[cur_date]["income"], 2)
+        exp = round(daily_data[cur_date]["expense"], 2)
+        net = round(inc - exp, 2)
+        total_income += inc
+        total_expense += exp
+
+        if exp > peak_amount:
+            peak_amount = exp
+            peak_day = cur_date
+
+        daily_records.append(
+            schemas.DailySpendingItem(
+                date=cur_date,
+                day=cur_date.day,
+                income=inc,
+                expense=exp,
+                net=net,
+            )
+        )
+
+    net_savings = round(total_income - total_expense, 2)
+    avg_daily_expense = round(total_expense / days_in_month, 2)
+
+    return schemas.DailySpendingReportOut(
+        month=month_key,
+        days_in_month=days_in_month,
+        total_income=round(total_income, 2),
+        total_expense=round(total_expense, 2),
+        net_savings=net_savings,
+        average_daily_expense=avg_daily_expense,
+        peak_spending_day=peak_day if peak_amount > 0 else None,
+        peak_spending_amount=round(peak_amount, 2),
+        daily_records=daily_records,
+    )
+
+
 def _get_owned_budget(budget_id: int, owner_id: int, db: Session) -> models.BudgetLimit:
     budget = (
         db.query(models.BudgetLimit)

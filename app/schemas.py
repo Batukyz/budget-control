@@ -299,6 +299,26 @@ class ReportSummaryOut(BaseModel):
     top_expense_category: Optional[str] = None
 
 
+class DailySpendingItem(BaseModel):
+    date: date
+    day: int
+    income: float
+    expense: float
+    net: float
+
+
+class DailySpendingReportOut(BaseModel):
+    month: str
+    days_in_month: int
+    total_income: float
+    total_expense: float
+    net_savings: float
+    average_daily_expense: float
+    peak_spending_day: Optional[date] = None
+    peak_spending_amount: float = 0.0
+    daily_records: list[DailySpendingItem]
+
+
 class BudgetLimitCreate(BaseModel):
     category: Optional[str] = Field(default=None, max_length=100)
     monthly_limit: float = Field(gt=0)

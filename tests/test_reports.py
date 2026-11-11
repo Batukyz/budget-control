@@ -149,3 +149,77 @@ def test_report_summary_scoped_to_owner(make_authed_client):
     res = alice.get("/reports/summary")
     assert res.status_code == 200
     assert res.json()["total_income"] == 1000.0
+
+
+
+def test_daily_spending_requires_auth(anon_client):
+    assert anon_client.get("/reports/daily-spending").status_code == 401
+
+
+def test_daily_spending_rejects_bad_month_format(client):
+    res = client.get("/reports/daily-spending", params={"month": "bad-month"})
+    assert res.status_code == 400
+
+
+def test_daily_spending_empty_month(client):
+    res = client.get("/reports/daily-spending", params={"month": "2026-02"})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["month"] == "2026-02"
+    assert data["days_in_month"] == 28
+    assert data["total_income"] == 0.0
+    assert data["total_expense"] == 0.0
+    assert data["net_savings"] == 0.0
+    assert data["average_daily_expense"] == 0.0
+    assert data["peak_spending_day"] is None
+    assert data["peak_spending_amount"] == 0.0
+    assert len(data["daily_records"]) == 28
+    assert all(r["income"] == 0 and r["expense"] == 0 and r["net"] == 0 for r in data["daily_records"])
+
+
+def test_daily_spending_calculations_and_peak_day(client):
+    target_month = "2026-05"
+    # Income on May 1st: 10,000
+    client.post("/transactions", json={"amount": 10000.0, "type": "income", "occurred_on": "2026-05-01"})
+    # Expense on May 5th: 500
+    client.post("/transactions", json={"amount": 500.0, "type": "expense", "occurred_on": "2026-05-05"})
+    # Expenses on May 15th: 1200 + 800 = 2000 (peak day)
+    client.post("/transactions", json={"amount": 1200.0, "type": "expense", "occurred_on": "2026-05-15"})
+    client.post("/transactions", json={"amount": 800.0, "type": "expense", "occurred_on": "2026-05-15"})
+    # Expense on May 20th: 300
+    client.post("/transactions", json={"amount": 300.0, "type": "expense", "occurred_on": "2026-05-20"})
+
+    res = client.get("/reports/daily-spending", params={"month": target_month})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["month"] == "2026-05"
+    assert data["days_in_month"] == 31
+    assert data["total_income"] == 10000.0
+    assert data["total_expense"] == 2800.0
+    assert data["net_savings"] == 7200.0
+    assert data["average_daily_expense"] == round(2800.0 / 31, 2)
+    assert data["peak_spending_day"] == "2026-05-15"
+    assert data["peak_spending_amount"] == 2000.0
+
+    day_15 = next(r for r in data["daily_records"] if r["day"] == 15)
+    assert day_15["expense"] == 2000.0
+    assert day_15["income"] == 0.0
+    assert day_15["net"] == -2000.0
+
+    day_1 = next(r for r in data["daily_records"] if r["day"] == 1)
+    assert day_1["income"] == 10000.0
+    assert day_1["net"] == 10000.0
+
+
+def test_daily_spending_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_daily@example.com")
+    bob = make_authed_client(email="bob_daily@example.com")
+
+    alice.post("/transactions", json={"amount": 300.0, "type": "expense", "occurred_on": "2026-06-10"})
+    bob.post("/transactions", json={"amount": 900.0, "type": "expense", "occurred_on": "2026-06-10"})
+
+    alice_res = alice.get("/reports/daily-spending", params={"month": "2026-06"}).json()
+    bob_res = bob.get("/reports/daily-spending", params={"month": "2026-06"}).json()
+
+    assert alice_res["total_expense"] == 300.0
+    assert bob_res["total_expense"] == 900.0
