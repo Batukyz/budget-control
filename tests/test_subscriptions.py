@@ -181,3 +181,87 @@ def test_pay_subscription_scoped_to_owner(make_authed_client):
 
     response = bob.post(f"/subscriptions/{created['id']}/pay")
     assert response.status_code == 404
+
+
+
+def test_subscriptions_summary_requires_auth(anon_client):
+    assert anon_client.get("/subscriptions/summary").status_code == 401
+
+
+def test_subscriptions_summary_empty(client):
+    res = client.get("/subscriptions/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["active_count"] == 0
+    assert data["inactive_count"] == 0
+    assert data["total_count"] == 0
+    assert data["monthly_commitment"] == 0.0
+    assert data["yearly_commitment"] == 0.0
+    assert data["renewals_next_30_days"] == 0
+    assert data["next_renewal"] is None
+    assert data["by_category"] == []
+
+
+def test_subscriptions_summary_calculations(client):
+    today = date.today()
+    in_5_days = (today + timedelta(days=5)).isoformat()
+    in_20_days = (today + timedelta(days=20)).isoformat()
+    in_45_days = (today + timedelta(days=45)).isoformat()
+
+    client.post(
+        "/subscriptions",
+        json={"name": "Spotify", "amount": 100.0, "billing_cycle": "monthly", "category": "Müzik", "next_due_date": in_5_days},
+    )
+    client.post(
+        "/subscriptions",
+        json={"name": "Amazon Prime", "amount": 1200.0, "billing_cycle": "yearly", "category": "Alışveriş", "next_due_date": in_20_days},
+    )
+    client.post(
+        "/subscriptions",
+        json={"name": "Hosting", "amount": 200.0, "billing_cycle": "monthly", "category": "İş", "next_due_date": in_45_days},
+    )
+    s4 = client.post(
+        "/subscriptions",
+        json={"name": "Gym", "amount": 500.0, "billing_cycle": "monthly", "category": "Spor", "next_due_date": in_5_days},
+    ).json()
+    client.put(f"/subscriptions/{s4['id']}", json={"is_active": False})
+
+    res = client.get("/subscriptions/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["active_count"] == 3
+    assert data["inactive_count"] == 1
+    assert data["total_count"] == 4
+    assert data["monthly_commitment"] == 400.0
+    assert data["yearly_commitment"] == 4800.0
+    assert data["renewals_next_30_days"] == 2
+    assert data["next_renewal"]["name"] == "Spotify"
+    assert data["next_renewal"]["amount"] == 100.0
+
+    categories = {c["category"]: c["monthly_amount"] for c in data["by_category"]}
+    assert categories["İş"] == 200.0
+    assert categories["Müzik"] == 100.0
+    assert categories["Alışveriş"] == 100.0
+    assert "Spor" not in categories
+
+
+def test_subscriptions_summary_scoped_to_owner(make_authed_client):
+    alice = make_authed_client(email="alice_summary@example.com")
+    bob = make_authed_client(email="bob_summary@example.com")
+
+    alice.post(
+        "/subscriptions",
+        json={"name": "Alice Sub", "amount": 50.0, "billing_cycle": "monthly", "next_due_date": TODAY},
+    )
+    bob.post(
+        "/subscriptions",
+        json={"name": "Bob Sub", "amount": 200.0, "billing_cycle": "monthly", "next_due_date": TODAY},
+    )
+
+    res_alice = alice.get("/subscriptions/summary").json()
+    res_bob = bob.get("/subscriptions/summary").json()
+
+    assert res_alice["active_count"] == 1
+    assert res_alice["monthly_commitment"] == 50.0
+    assert res_bob["active_count"] == 1
+    assert res_bob["monthly_commitment"] == 200.0

@@ -997,6 +997,72 @@ def list_subscriptions(
     return [_subscription_to_out(s) for s in subscriptions]
 
 
+@app.get("/subscriptions/summary", response_model=schemas.SubscriptionSummaryOut)
+def get_subscriptions_summary(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    today = date.today()
+    in_30_days = today + timedelta(days=30)
+    subs = (
+        db.query(models.Subscription)
+        .filter(models.Subscription.owner_id == current_user.id)
+        .all()
+    )
+
+    active_subs = [s for s in subs if s.is_active]
+    inactive_subs = [s for s in subs if not s.is_active]
+
+    monthly_commitment = sum(
+        s.amount * _MONTHLY_MULTIPLIER.get(s.billing_cycle, 1.0) for s in active_subs
+    )
+    yearly_commitment = monthly_commitment * 12
+
+    upcoming_30d = [s for s in active_subs if today <= s.next_due_date <= in_30_days]
+
+    next_renewal_item = None
+    if active_subs:
+        sorted_by_due = sorted(active_subs, key=lambda s: s.next_due_date)
+        closest = sorted_by_due[0]
+        next_renewal_item = schemas.SubscriptionUpcomingItem(
+            id=closest.id,
+            name=closest.name,
+            amount=round(closest.amount, 2),
+            billing_cycle=closest.billing_cycle,
+            next_due_date=closest.next_due_date,
+            category=closest.category,
+        )
+
+    category_map = {}
+    for s in active_subs:
+        cat_name = s.category.strip() if s.category and s.category.strip() else "Diğer"
+        cost = s.amount * _MONTHLY_MULTIPLIER.get(s.billing_cycle, 1.0)
+        if cat_name not in category_map:
+            category_map[cat_name] = {"monthly_amount": 0.0, "count": 0}
+        category_map[cat_name]["monthly_amount"] += cost
+        category_map[cat_name]["count"] += 1
+
+    by_category = [
+        schemas.SubscriptionCategoryBreakdown(
+            category=cat,
+            monthly_amount=round(info["monthly_amount"], 2),
+            count=info["count"],
+        )
+        for cat, info in sorted(category_map.items(), key=lambda x: x[1]["monthly_amount"], reverse=True)
+    ]
+
+    return schemas.SubscriptionSummaryOut(
+        active_count=len(active_subs),
+        inactive_count=len(inactive_subs),
+        total_count=len(subs),
+        monthly_commitment=round(monthly_commitment, 2),
+        yearly_commitment=round(yearly_commitment, 2),
+        renewals_next_30_days=len(upcoming_30d),
+        next_renewal=next_renewal_item,
+        by_category=by_category,
+    )
+
+
 @app.get("/subscriptions/{subscription_id}", response_model=schemas.SubscriptionOut)
 def get_subscription(
     subscription_id: int,

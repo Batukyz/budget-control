@@ -204,6 +204,32 @@ class SubscriptionPayOut(BaseModel):
     transaction: TransactionOut
 
 
+class SubscriptionUpcomingItem(BaseModel):
+    id: int
+    name: str
+    amount: float
+    billing_cycle: BillingCycle
+    next_due_date: date
+    category: Optional[str] = None
+
+
+class SubscriptionCategoryBreakdown(BaseModel):
+    category: str
+    monthly_amount: float
+    count: int
+
+
+class SubscriptionSummaryOut(BaseModel):
+    active_count: int
+    inactive_count: int
+    total_count: int
+    monthly_commitment: float
+    yearly_commitment: float
+    renewals_next_30_days: int
+    next_renewal: Optional[SubscriptionUpcomingItem] = None
+    by_category: list[SubscriptionCategoryBreakdown]
+
+
 class OverviewOut(BaseModel):
     month_income: float
     month_expense: float
