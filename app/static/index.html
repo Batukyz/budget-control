@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 34l8 8 16-20' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23FFC928' stroke='%2318181B' stroke-width='5'/%3E%3Cpath d='M20 34l8 8 16-20' stroke='%2318181B' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme-tokens.css">
 <script>
   (function () {
     if (localStorage.getItem("theme") === "dark") {
@@ -16,113 +17,14 @@
   })();
 </script>
 <style>
-  :root {
-    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-    --bg: #f3f6fc;
-    --bg-mesh: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.11) 0px, transparent 48%),
-               radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 48%),
-               radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
-    --card: rgba(255, 255, 255, 0.92);
-    --card-bg: #ffffff;
-    --card-solid: #ffffff;
-    --input-bg: #f1f5f9;
-    --border: #e2e8f0;
-    --border-hover: #cbd5e1;
-    --text: #0f172a;
-    --muted: #64748b;
-    --accent: #0d9488;
-    --accent-hover: #0f766e;
-    --accent-glow: rgba(13, 148, 136, 0.25);
-    --on-accent: #ffffff;
-    --indigo: #6366f1;
-    --indigo-bg: rgba(99, 102, 241, 0.10);
-    --secondary: #e11d48;
-    --secondary-hover: #be123c;
-    --danger: #e11d48;
-    --danger-hover: #be123c;
-    --danger-bg: rgba(225, 29, 72, 0.09);
-    --warning: #d97706;
-    --warning-hover: #b45309;
-    --warning-bg: rgba(245, 158, 11, 0.12);
-    --success: #059669;
-    --success-bg: rgba(16, 185, 129, 0.12);
-    --on-success: #064e3b;
-    --info: #2563eb;
-    --info-bg: rgba(37, 99, 235, 0.09);
-    --gradient: linear-gradient(135deg, #0d9488 0%, #10b981 55%, #059669 100%);
-    --hero-gradient: linear-gradient(135deg, rgba(13, 148, 136, 0.07) 0%, rgba(99, 102, 241, 0.05) 100%);
-
-    /* Consistent Design Tokens */
-    --radius-xs: 8px;
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --radius-xl: 24px;
-    --radius-pill: 9999px;
-
-    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.03);
-    --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
-    --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(15, 23, 42, 0.05);
-    --shadow-xl: 0 24px 60px rgba(15, 23, 42, 0.18), 0 6px 16px rgba(15, 23, 42, 0.06);
-
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 20px;
-    --space-6: 24px;
-    --space-8: 32px;
-  }
-  [data-theme="dark"] {
-    --bg: #090d16;
-    --bg-mesh: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
-               radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-               radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.07) 0px, transparent 50%);
-    --card: rgba(19, 25, 40, 0.88);
-    --card-bg: #131928;
-    --card-solid: #131928;
-    --input-bg: #1a2235;
-    --border: #26314a;
-    --border-hover: #38486b;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #10b981;
-    --accent-hover: #34d399;
-    --accent-glow: rgba(16, 185, 129, 0.30);
-    --on-accent: #041f18;
-    --indigo: #818cf8;
-    --indigo-bg: rgba(129, 140, 248, 0.14);
-    --secondary: #fb7185;
-    --secondary-hover: #fda4af;
-    --danger: #fb7185;
-    --danger-hover: #fda4af;
-    --danger-bg: rgba(251, 113, 133, 0.14);
-    --warning: #fbbf24;
-    --warning-hover: #f59e0b;
-    --warning-bg: rgba(251, 191, 36, 0.14);
-    --success: #34d399;
-    --success-bg: rgba(52, 211, 153, 0.14);
-    --on-success: #064e3b;
-    --info: #60a5fa;
-    --info-bg: rgba(96, 165, 250, 0.14);
-    --gradient: linear-gradient(135deg, #10b981 0%, #34d399 60%, #059669 100%);
-    --hero-gradient: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%);
-
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30);
-    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
-    --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
-    --shadow-xl: 0 28px 64px rgba(0, 0, 0, 0.65);
-  }
+  /* Theme & Design Tokens are defined in theme-tokens.css */
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: var(--font-sans);
     background-color: var(--bg);
     background-image: var(--bg-mesh);
+    background-size: var(--nb-dot-size) var(--nb-dot-size);
     background-attachment: fixed;
     color: var(--text);
     min-height: 100vh;
@@ -147,7 +49,17 @@
   .chart-value,
   .trend-num,
   .alert-amount,
-  .wallet-due-amount {
+  .wallet-due-amount,
+  .ledger-kpi-val,
+  .donut-center-val,
+  .date-header-summary,
+  .budget-metric .metric-val,
+  .budget-diff-label,
+  .inst-metric-item .val,
+  .cc-meta-val,
+  .card-tx-amount,
+  .installment-detail-cell-val,
+  .installment-schedule-amount {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
@@ -5576,6 +5488,11 @@
     }
   }
 </style>
+<link rel="stylesheet" href="theme-components.css">
+<link rel="stylesheet" href="theme-dashboard.css">
+<link rel="stylesheet" href="theme-activity-analytics.css">
+<link rel="stylesheet" href="theme-plan-wallet.css">
+<link rel="stylesheet" href="theme-settings-modals.css">
 </head>
 <body>
 <div class="wrap">
@@ -7919,6 +7836,13 @@ document.querySelectorAll(".privacy-toggle-btn").forEach((btn) => {
 
 function formatMoney(n) {
   return new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+}
+function formatCurrencyTr(n) {
+  return `₺${formatMoney(Number(n) || 0)}`;
+}
+function formatMonthYearTr(dateObj) {
+  if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
+  return new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(dateObj);
 }
 function todayIsoDate() {
   const d = new Date();

@@ -1,0 +1,836 @@
+/* ==========================================================================
+   Playful Neo-Brutalist Design System — Step 2
+   Shared UI Components, App Shell (Sidebar/Topbar/Mobile) & Auth Screen
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Cards, Typography & Surfaces
+   -------------------------------------------------------------------------- */
+
+.brand-title {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.card {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--nb-shadow-md);
+  transition:
+    transform var(--nb-duration-fast) var(--nb-ease-spring),
+    box-shadow var(--nb-duration-fast) var(--nb-ease-snappy),
+    border-color var(--nb-duration-fast) ease;
+}
+
+.card:hover {
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-md);
+}
+
+[data-theme="dark"] .card {
+  border-top: var(--nb-border);
+}
+
+.section-title {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  padding: 32px 18px;
+  background-color: var(--bg-subtle);
+  background-image: radial-gradient(var(--nb-dot-color) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+  border-radius: var(--radius-md);
+  border: var(--nb-border-dashed);
+  margin: 10px 0;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   2. Form Inputs, Selects & Labels
+   -------------------------------------------------------------------------- */
+
+label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: 0.01em;
+}
+
+input,
+select,
+textarea {
+  background: var(--input-bg);
+  border: var(--nb-border);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  height: 42px;
+  padding: 10px 14px;
+  box-shadow: 0 0 0 transparent;
+  transition:
+    transform var(--nb-duration-fast) var(--nb-ease-snappy),
+    box-shadow var(--nb-duration-fast) var(--nb-ease-snappy),
+    background-color var(--nb-duration-fast) ease;
+}
+
+textarea {
+  height: auto;
+  min-height: 72px;
+}
+
+input:hover:not(:focus),
+select:hover:not(:focus),
+textarea:hover:not(:focus) {
+  border-color: var(--border);
+  background: var(--card-solid);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border);
+  background: var(--card-solid);
+  box-shadow: var(--nb-shadow-sm);
+  transform: translate(-1px, -1px);
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: var(--nb-yellow);
+  background: var(--card-solid);
+  box-shadow: 3px 3px 0px var(--nb-yellow);
+}
+
+/* --------------------------------------------------------------------------
+   3. Buttons & Playful Press/Spring Micro-Interactions
+   -------------------------------------------------------------------------- */
+
+button {
+  border-radius: 14px;
+  font-weight: 700;
+  transition:
+    transform var(--nb-duration-fast) var(--nb-ease-spring),
+    box-shadow var(--nb-duration-fast) var(--nb-ease-snappy),
+    background-color var(--nb-duration-fast) ease,
+    border-color var(--nb-duration-fast) ease,
+    color var(--nb-duration-fast) ease;
+}
+
+button:not(:disabled):hover {
+  transform: translate(-1px, -1px);
+}
+
+button:not(:disabled):active {
+  transform: translate(2px, 2px);
+}
+
+.btn-primary {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--nb-yellow-bright);
+  filter: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #18181B;
+}
+
+[data-theme="dark"] .btn-primary {
+  border-color: #09090C;
+  box-shadow: 3px 3px 0px #09090C;
+}
+
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: var(--nb-yellow-bright);
+  box-shadow: 5px 5px 0px #09090C;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #18181B;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-subtle);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.btn-ghost:active:not(:disabled) {
+  box-shadow: var(--nb-shadow-pressed);
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  height: 34px;
+  border-radius: 12px;
+}
+
+.btn-edit,
+.btn-archive {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  color: var(--text);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.btn-edit:hover:not(:disabled) {
+  background: var(--nb-lilac-tint);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.btn-archive:hover:not(:disabled) {
+  background: var(--nb-coral);
+  color: #18181B;
+  border-color: #18181B;
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.btn-income {
+  background: var(--nb-mint);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.btn-expense {
+  background: var(--nb-coral);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.type-toggle button {
+  background: var(--input-bg);
+  color: var(--muted);
+  border: var(--nb-border);
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.type-toggle button.active.expense {
+  background: var(--nb-coral);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.type-toggle button.active.income {
+  background: var(--nb-mint);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.type-toggle button.active:not(.expense):not(.income) {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+/* --------------------------------------------------------------------------
+   4. Sub Navigation Tabs (Pill Bar)
+   -------------------------------------------------------------------------- */
+
+.sub-nav-tabs {
+  background: var(--bg-subtle);
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: var(--nb-border);
+  box-shadow: var(--nb-shadow-xs);
+  gap: 6px;
+}
+
+.sub-tab-btn {
+  border-radius: 12px;
+  border: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 8px 16px;
+}
+
+.sub-tab-btn:hover:not(.active) {
+  color: var(--text);
+  background: var(--card-solid);
+  transform: none;
+}
+
+.sub-tab-btn.active {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Toast Notifications (Neo-Brutalist Banners)
+   -------------------------------------------------------------------------- */
+
+.toast {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-left: 6px solid var(--nb-coral);
+  border-radius: var(--radius-md);
+  box-shadow: var(--nb-shadow-md);
+  padding: 13px 16px;
+}
+
+.toast.success {
+  background: var(--nb-mint-soft);
+  border-left-color: var(--nb-mint);
+}
+
+.toast.warning {
+  background: var(--nb-yellow-info);
+  border-left-color: var(--nb-yellow);
+}
+
+.toast.info {
+  background: var(--nb-lilac-tint);
+  border-left-color: var(--nb-lilac);
+}
+
+.toast.error,
+.toast:not(.success):not(.warning):not(.info) {
+  background: var(--nb-coral-soft);
+  border-left-color: var(--nb-coral);
+}
+
+.toast-msg {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.toast-close {
+  border-radius: var(--radius-pill);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.toast-close:hover {
+  background: rgba(24, 24, 27, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   6. Desktop Left Sidebar (App Shell)
+   -------------------------------------------------------------------------- */
+
+.sidebar {
+  width: 274px;
+  background: var(--bg-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-right: var(--nb-border-thick);
+}
+
+.sidebar-header {
+  padding: 20px 18px 18px;
+  border-bottom: var(--nb-border-dashed);
+  gap: 14px;
+}
+
+.brand-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.brand-text .brand-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.brand-text .brand-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sidebar-quick-add-btn {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  font-weight: 800;
+}
+
+.sidebar-quick-add-btn:hover {
+  background: var(--nb-yellow-bright);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #18181B;
+}
+
+.sidebar-quick-add-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #18181B;
+}
+
+.sidebar-quick-add-btn .kbd-badge {
+  background: #FFFDF8;
+  color: #18181B;
+  border: 1.5px solid #18181B;
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+
+.sidebar-cmd-btn {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--card-solid);
+  border: var(--nb-border);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.sidebar-cmd-btn:hover {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.sidebar-cmd-btn .kbd-badge {
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  border-radius: 7px;
+}
+
+.sidebar-nav-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  opacity: 1;
+  padding: 6px 12px 4px;
+}
+
+.sidebar-nav {
+  gap: 6px;
+  padding: 14px 12px;
+}
+
+.nav-item {
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  border: 2px solid transparent;
+}
+
+.nav-item:hover:not(.active) {
+  background: var(--card-solid);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-xs);
+  transform: translate(-1px, -1px);
+}
+
+.nav-item.active {
+  background: var(--nb-lilac);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  transform: none;
+}
+
+.nav-item.active:hover {
+  background: var(--nb-lilac-soft);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #18181B;
+}
+
+.nav-live-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--card-solid);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.nav-item.active .nav-live-badge {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: #18181B;
+}
+
+.sidebar-footer {
+  padding: 14px;
+  border-top: var(--nb-border-dashed);
+}
+
+.sidebar-user-pill {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: 12px;
+  box-shadow: var(--nb-shadow-xs);
+  padding: 7px 10px;
+}
+
+.sidebar-action-btn {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  color: var(--text);
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.sidebar-action-btn:hover {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.sidebar-action-btn.active-privacy {
+  background: var(--nb-lilac);
+  color: #18181B;
+  border-color: #18181B;
+}
+
+.sidebar-action-btn.logout-trigger:hover {
+  background: var(--nb-coral);
+  color: #18181B;
+  border-color: #18181B;
+}
+
+/* --------------------------------------------------------------------------
+   7. Sticky Desktop Workspace Topbar
+   -------------------------------------------------------------------------- */
+
+.workspace-topbar {
+  padding: 14px 36px;
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: var(--nb-border);
+}
+
+.topbar-crumb {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.topbar-status-pill {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--nb-mint);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.topbar-status-pill::before {
+  width: 7px;
+  height: 7px;
+  background: #18181B;
+  box-shadow: none;
+}
+
+.topbar-tool-btn {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  color: var(--text);
+  height: 38px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.topbar-tool-btn:hover {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.topbar-tool-btn.active-privacy {
+  background: var(--nb-lilac);
+  border-color: #18181B;
+  color: #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+}
+
+/* --------------------------------------------------------------------------
+   8. Split Auth / Login & Register Screen
+   -------------------------------------------------------------------------- */
+
+.auth-showcase-panel {
+  background-color: var(--nb-lilac);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1.3px, transparent 1.3px);
+  background-size: 18px 18px;
+  color: #18181B;
+  border-radius: var(--radius-xl);
+  padding: 36px 34px;
+  border: 3px solid #18181B;
+  box-shadow: 6px 6px 0px #18181B;
+}
+
+.auth-showcase-panel::before {
+  display: none;
+}
+
+.auth-showcase-badge {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--nb-yellow);
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  color: #18181B;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.auth-showcase-headline {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #18181B;
+  margin: 0 0 12px;
+}
+
+.auth-showcase-lead {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #27272A;
+  font-weight: 600;
+  margin: 0 0 26px;
+}
+
+.auth-feature-bento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #FAF4E6;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  backdrop-filter: none;
+}
+
+.auth-feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--nb-mint);
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.auth-feature-item:nth-child(2) .auth-feature-icon {
+  background: var(--nb-yellow-bright);
+}
+
+.auth-feature-item:nth-child(3) .auth-feature-icon {
+  background: var(--nb-coral);
+}
+
+.auth-feature-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #18181B;
+  margin-bottom: 2px;
+}
+
+.auth-feature-desc {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #3F3F46;
+  line-height: 1.45;
+}
+
+.auth-tabs-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--bg-subtle);
+  border: var(--nb-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--nb-shadow-xs);
+  margin-bottom: 18px;
+}
+
+.auth-tab-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-tab-btn:hover:not(.active) {
+  color: var(--text);
+  background: var(--card-solid);
+  transform: none;
+}
+
+.auth-tab-btn.active {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  transform: none;
+}
+
+.login-theme-btn {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  color: var(--text);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.login-theme-btn:hover {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   9. Mobile Header & Bottom Navigation (Responsive <= 820px)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 820px) {
+  .mobile-header {
+    height: 60px;
+    background: var(--bg);
+    border-bottom: var(--nb-border);
+    box-shadow: none;
+  }
+
+  .mobile-icon-btn {
+    background: var(--card-solid);
+    border: var(--nb-border);
+    color: var(--text);
+    border-radius: 11px;
+    box-shadow: var(--nb-shadow-xs);
+  }
+
+  .bottom-nav {
+    height: 66px;
+    background: var(--bg-subtle);
+    border-top: var(--nb-border-thick);
+    box-shadow: none;
+    padding: 4px 6px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav .nav-item {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .bottom-nav .nav-item.active {
+    background: var(--nb-lilac);
+    color: #18181B;
+    border: 2px solid #18181B;
+    box-shadow: 2px 2px 0px #18181B;
+  }
+
+  .bottom-nav .quick-add-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-pill);
+    background: var(--nb-yellow);
+    color: #18181B;
+    border: 2px solid #18181B;
+    box-shadow: 3px 3px 0px #18181B;
+  }
+
+  .bottom-nav .quick-add-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #18181B;
+  }
+}

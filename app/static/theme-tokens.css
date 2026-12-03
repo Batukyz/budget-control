@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Playful Neo-Brutalist Design System — Tokens & Base Primitives (Step 1)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Core Neo-Brutalist Palette */
+  --nb-cream: #FAF4E6;
+  --nb-vanilla: #F7F1E3;
+  --nb-surface: #FFFDF8;
+  --nb-lilac: #B89CFF;
+  --nb-lilac-soft: #C4AEFF;
+  --nb-lilac-tint: #EFE8FF;
+  --nb-yellow: #FFC928;
+  --nb-yellow-bright: #FFD23F;
+  --nb-yellow-info: #FFF099;
+  --nb-coral: #FF6B4A;
+  --nb-coral-soft: #FFE4DC;
+  --nb-coral-deep: #D9482B;
+  --nb-mint: #2EC4B6;
+  --nb-mint-soft: #D6F5F1;
+  --nb-mint-deep: #0F8B7E;
+  --nb-ink: #18181B;
+  --nb-ink-muted: #52525B;
+  --nb-shadow-color: #18181B;
+
+  /* Dot-Grid Background Texture */
+  --nb-dot-color: rgba(24, 24, 27, 0.12);
+  --nb-dot-size: 20px;
+  --bg-mesh: radial-gradient(var(--nb-dot-color) 1.25px, transparent 1.25px);
+
+  /* Semantic Surface & Text Tokens (compatible with existing CSS) */
+  --bg: var(--nb-cream);
+  --bg-subtle: var(--nb-vanilla);
+  --card: var(--nb-surface);
+  --card-bg: var(--nb-surface);
+  --card-solid: var(--nb-surface);
+  --input-bg: var(--nb-vanilla);
+  --border: var(--nb-ink);
+  --border-subtle: rgba(24, 24, 27, 0.24);
+  --border-hover: var(--nb-ink);
+  --text: var(--nb-ink);
+  --muted: var(--nb-ink-muted);
+
+  /* Semantic Action & Status Tokens */
+  --accent: var(--nb-mint-deep);
+  --accent-fill: var(--nb-mint);
+  --accent-hover: #25AFA2;
+  --accent-glow: rgba(46, 196, 182, 0.28);
+  --on-accent: var(--nb-ink);
+
+  --indigo: var(--nb-lilac);
+  --indigo-bg: var(--nb-lilac-tint);
+
+  --secondary: var(--nb-coral);
+  --secondary-hover: var(--nb-coral-deep);
+
+  --danger: var(--nb-coral-deep);
+  --danger-fill: var(--nb-coral);
+  --danger-hover: #C23B20;
+  --danger-bg: var(--nb-coral-soft);
+
+  --warning: #B45309;
+  --warning-fill: var(--nb-yellow);
+  --warning-hover: #E5B21A;
+  --warning-bg: var(--nb-yellow-info);
+
+  --success: var(--nb-mint-deep);
+  --success-fill: var(--nb-mint);
+  --success-bg: var(--nb-mint-soft);
+  --on-success: var(--nb-ink);
+
+  --info: #5B21B6;
+  --info-bg: var(--nb-lilac-tint);
+
+  --gradient: linear-gradient(135deg, var(--nb-yellow) 0%, var(--nb-yellow-bright) 100%);
+  --hero-gradient: linear-gradient(135deg, rgba(184, 156, 255, 0.22) 0%, rgba(255, 240, 153, 0.30) 100%);
+
+  /* Borders */
+  --nb-border-width: 2px;
+  --nb-border-width-thick: 3px;
+  --nb-border: var(--nb-border-width) solid var(--nb-ink);
+  --nb-border-thick: var(--nb-border-width-thick) solid var(--nb-ink);
+  --nb-border-dashed: 2px dashed rgba(24, 24, 27, 0.35);
+
+  /* Radii (16px - 24px cards, pill badges) */
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Hard Offset Neo-Brutalist Shadows */
+  --nb-shadow-xs: 2px 2px 0px var(--nb-shadow-color);
+  --nb-shadow-sm: 3px 3px 0px var(--nb-shadow-color);
+  --nb-shadow-md: 4px 4px 0px var(--nb-shadow-color);
+  --nb-shadow-lg: 6px 6px 0px var(--nb-shadow-color);
+  --nb-shadow-pressed: 1px 1px 0px var(--nb-shadow-color);
+
+  /* Legacy shadow tokens mapped to crisp neo-brutalist offsets */
+  --shadow-xs: var(--nb-shadow-xs);
+  --shadow-sm: var(--nb-shadow-sm);
+  --shadow-md: var(--nb-shadow-md);
+  --shadow-lg: var(--nb-shadow-lg);
+  --shadow-xl: 8px 8px 0px var(--nb-shadow-color);
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Micro-Interaction Motion */
+  --nb-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nb-ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nb-duration-fast: 140ms;
+  --nb-duration-base: 200ms;
+}
+
+/* Dark Neo-Brutalist Mode (preserves existing theme toggle functionality) */
+[data-theme="dark"] {
+  --nb-cream: #15151A;
+  --nb-vanilla: #1E1E26;
+  --nb-surface: #23232D;
+  --nb-lilac: #B89CFF;
+  --nb-lilac-soft: #C4AEFF;
+  --nb-lilac-tint: rgba(184, 156, 255, 0.18);
+  --nb-yellow: #FFC928;
+  --nb-yellow-bright: #FFD23F;
+  --nb-yellow-info: rgba(255, 240, 153, 0.16);
+  --nb-coral: #FF6B4A;
+  --nb-coral-soft: rgba(255, 107, 74, 0.18);
+  --nb-coral-deep: #FF8266;
+  --nb-mint: #2EC4B6;
+  --nb-mint-soft: rgba(46, 196, 182, 0.18);
+  --nb-mint-deep: #4DD7CA;
+  --nb-ink: #FAF4E6;
+  --nb-ink-muted: #B6B2A6;
+  --nb-shadow-color: #09090C;
+
+  --nb-dot-color: rgba(250, 244, 230, 0.10);
+  --bg-mesh: radial-gradient(var(--nb-dot-color) 1.25px, transparent 1.25px);
+
+  --bg: var(--nb-cream);
+  --bg-subtle: var(--nb-vanilla);
+  --card: var(--nb-surface);
+  --card-bg: var(--nb-surface);
+  --card-solid: var(--nb-surface);
+  --input-bg: #1A1A22;
+  --border: #3A3A4A;
+  --border-subtle: rgba(250, 244, 230, 0.18);
+  --border-hover: var(--nb-yellow);
+  --text: var(--nb-ink);
+  --muted: var(--nb-ink-muted);
+
+  --accent: var(--nb-mint-deep);
+  --accent-fill: var(--nb-mint);
+  --accent-hover: #5CE0D3;
+  --accent-glow: rgba(46, 196, 182, 0.30);
+  --on-accent: #18181B;
+
+  --indigo: var(--nb-lilac);
+  --indigo-bg: var(--nb-lilac-tint);
+
+  --secondary: var(--nb-coral);
+  --secondary-hover: #FF8A70;
+
+  --danger: var(--nb-coral-deep);
+  --danger-fill: var(--nb-coral);
+  --danger-hover: #FF9982;
+  --danger-bg: var(--nb-coral-soft);
+
+  --warning: var(--nb-yellow-bright);
+  --warning-fill: var(--nb-yellow);
+  --warning-hover: #FFE066;
+  --warning-bg: var(--nb-yellow-info);
+
+  --success: var(--nb-mint-deep);
+  --success-fill: var(--nb-mint);
+  --success-bg: var(--nb-mint-soft);
+  --on-success: #18181B;
+
+  --info: var(--nb-lilac-soft);
+  --info-bg: var(--nb-lilac-tint);
+
+  --nb-border: var(--nb-border-width) solid var(--border);
+  --nb-border-thick: var(--nb-border-width-thick) solid var(--border);
+  --nb-border-dashed: 2px dashed rgba(250, 244, 230, 0.25);
+
+  --gradient: linear-gradient(135deg, var(--nb-yellow) 0%, var(--nb-yellow-bright) 100%);
+  --hero-gradient: linear-gradient(135deg, rgba(184, 156, 255, 0.16) 0%, rgba(255, 201, 40, 0.12) 100%);
+
+  --nb-shadow-xs: 2px 2px 0px var(--nb-shadow-color);
+  --nb-shadow-sm: 3px 3px 0px var(--nb-shadow-color);
+  --nb-shadow-md: 4px 4px 0px var(--nb-shadow-color);
+  --nb-shadow-lg: 6px 6px 0px var(--nb-shadow-color);
+  --nb-shadow-pressed: 1px 1px 0px var(--nb-shadow-color);
+  --shadow-xs: var(--nb-shadow-xs);
+  --shadow-sm: var(--nb-shadow-sm);
+  --shadow-md: var(--nb-shadow-md);
+  --shadow-lg: var(--nb-shadow-lg);
+  --shadow-xl: 8px 8px 0px var(--nb-shadow-color);
+}
+
+/* Base Canvas & Selection */
+::selection {
+  background: var(--nb-yellow);
+  color: #18181B;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-size: var(--nb-dot-size) var(--nb-dot-size);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+/* Custom Neo-Brutalist Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--nb-lilac);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nb-yellow);
+}
+
+/* ==========================================================================
+   Reusable Neo-Brutalist Utility Primitives (used across Steps 2-6)
+   ========================================================================== */
+
+.nb-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.nb-dot-grid {
+  background-image: radial-gradient(var(--nb-dot-color) 1.25px, transparent 1.25px);
+  background-size: var(--nb-dot-size) var(--nb-dot-size);
+}
+
+.nb-divider-dashed {
+  border: 0;
+  border-top: var(--nb-border-dashed);
+  margin: var(--space-4) 0;
+}
+
+/* Surface Tone Helpers */
+.nb-surface-cream {
+  background-color: var(--nb-cream);
+  color: var(--text);
+}
+.nb-surface-vanilla {
+  background-color: var(--nb-vanilla);
+  color: var(--text);
+}
+.nb-surface-lilac {
+  background-color: var(--nb-lilac);
+  color: #18181B;
+}
+.nb-surface-lilac-soft {
+  background-color: var(--nb-lilac-soft);
+  color: #18181B;
+}
+.nb-surface-yellow {
+  background-color: var(--nb-yellow);
+  color: #18181B;
+}
+.nb-surface-info {
+  background-color: var(--nb-yellow-info);
+  color: #18181B;
+}
+.nb-surface-coral {
+  background-color: var(--nb-coral);
+  color: #18181B;
+}
+.nb-surface-mint {
+  background-color: var(--nb-mint);
+  color: #18181B;
+}
+
+/* Playful Neo-Brutalist Border + Hard Shadow + Press/Spring Interaction */
+.nb-card {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--nb-shadow-md);
+}
+
+.nb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: var(--nb-border);
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.nb-pressable {
+  transition:
+    transform var(--nb-duration-fast) var(--nb-ease-spring),
+    box-shadow var(--nb-duration-fast) var(--nb-ease-snappy),
+    background-color var(--nb-duration-fast) ease;
+}
+.nb-pressable:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--nb-shadow-color);
+}
+.nb-pressable:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: var(--nb-shadow-pressed);
+}

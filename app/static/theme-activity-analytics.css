@@ -1,0 +1,593 @@
+/* ==========================================================================
+   Playful Neo-Brutalist Design System — Step 4
+   Activity Ledger (Transactions) & Analytics / Reports Screens
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Page Header Bar (Activity & Analytics)
+   -------------------------------------------------------------------------- */
+
+.activity-top-bar {
+  margin-bottom: 20px;
+}
+
+.activity-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.activity-subtitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.activity-add-btn {
+  width: auto;
+  padding: 10px 18px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Search & Filter Toolbar Card
+   -------------------------------------------------------------------------- */
+
+.activity-filter-card {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--nb-shadow-md);
+}
+
+.activity-search-wrap input {
+  margin-bottom: 0;
+  padding-left: 38px;
+  background: var(--input-bg);
+  border: var(--nb-border);
+  border-radius: 14px;
+}
+
+.activity-filter-toggle {
+  height: 42px;
+  padding: 0 15px;
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: 14px;
+  color: var(--text);
+  font-weight: 800;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.activity-filter-toggle:hover,
+.activity-filter-toggle[aria-expanded="true"] {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.filter-count-badge {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 1.5px solid #18181B;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  padding: 1px 7px;
+}
+
+/* Instant Quick Type Filter Pills */
+.activity-quick-pills {
+  margin-top: 14px;
+  margin-bottom: 0;
+  padding-top: 14px;
+  border-top: var(--nb-border-dashed);
+  gap: 8px;
+}
+
+.quick-filter-pill {
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: var(--nb-border);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.quick-filter-pill:hover:not(.active) {
+  background: var(--card-solid);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.quick-filter-pill.active {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.quick-filter-pill[data-quick-type="expense"].active {
+  background: var(--nb-coral);
+  color: #18181B;
+}
+
+.quick-filter-pill[data-quick-type="income"].active {
+  background: var(--nb-mint);
+  color: #18181B;
+}
+
+.quick-filter-pill[data-quick-type="this-month"].active {
+  background: var(--nb-lilac);
+  color: #18181B;
+}
+
+/* Expandable Filter Panel & Active Chips */
+.activity-filter-panel {
+  border-top: var(--nb-border-dashed);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.filter-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.active-filter-chips {
+  border-top: var(--nb-border-dashed);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.filter-chip {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border: 2px solid #18181B;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  box-shadow: 2px 2px 0px #18181B;
+  padding: 4px 10px;
+}
+
+.filter-chip-remove {
+  color: #18181B;
+  font-weight: 800;
+}
+
+.chips-clear-all {
+  background: var(--nb-coral-soft);
+  color: #18181B;
+  border: 1.5px solid #18181B;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   3. Live Filtered Ledger KPI Strip
+   -------------------------------------------------------------------------- */
+
+.ledger-kpi-strip {
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.ledger-kpi-card {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: 18px;
+  padding: 15px 18px;
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.ledger-kpi-card:nth-child(1) {
+  background: var(--nb-mint-soft);
+}
+
+.ledger-kpi-card:nth-child(2) {
+  background: var(--nb-coral-soft);
+}
+
+.ledger-kpi-card:nth-child(3) {
+  background: var(--nb-lilac-tint);
+}
+
+.ledger-kpi-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.ledger-kpi-val {
+  font-size: 19px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Activity Ledger List — Date Pills & Movement Log Rows
+   -------------------------------------------------------------------------- */
+
+.ledger-header-meta {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: var(--nb-border-dashed);
+}
+
+.ledger-count-info {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ledger-summary-tag {
+  background: var(--bg-subtle);
+  border: var(--nb-border);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Date Group Header with Playful Date Pill (BUGÜN, 30 KAS vb.) */
+.activity-date-group {
+  margin-bottom: 22px;
+}
+
+.activity-date-header {
+  background: transparent;
+  padding: 0 2px 10px;
+  margin-bottom: 10px;
+  border-radius: 0;
+  border-bottom: var(--nb-border-dashed);
+}
+
+.date-header-title {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.date-header-summary {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.date-header-summary.income {
+  background: var(--nb-mint-soft);
+  color: var(--success);
+}
+
+/* Movement Log Row */
+.date-group-rows {
+  gap: 8px;
+}
+
+.activity-row {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  border: 2px solid transparent;
+  transition:
+    transform var(--nb-duration-fast) var(--nb-ease-spring),
+    box-shadow var(--nb-duration-fast) var(--nb-ease-snappy),
+    background-color var(--nb-duration-fast) ease,
+    border-color var(--nb-duration-fast) ease;
+}
+
+.activity-row:hover {
+  background: var(--card-solid);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-xs);
+  transform: translate(-1px, -1px);
+}
+
+.activity-type-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  font-size: 16px;
+}
+
+.activity-type-icon.income {
+  background: var(--nb-mint);
+  color: #18181B;
+}
+
+.activity-type-icon.expense {
+  background: var(--nb-coral);
+  color: #18181B;
+}
+
+.activity-row-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tx-tag {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  border: 1.5px solid #18181B;
+}
+
+.tx-tag.category {
+  background: var(--card-solid);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.tx-tag.card {
+  background: var(--nb-lilac-tint);
+  color: var(--text);
+  border: 1.5px solid #18181B;
+}
+
+.tx-tag.recurring {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border-color: #18181B;
+}
+
+.activity-row-amount {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.activity-menu-btn {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.activity-menu-btn:hover,
+.activity-menu-btn.active {
+  background: var(--nb-yellow-info);
+  border-color: #18181B;
+  color: #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+}
+
+.activity-dropdown-menu {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: 14px;
+  box-shadow: var(--nb-shadow-md);
+  padding: 6px;
+}
+
+/* Load More & Secondary Tools Accordion */
+.activity-load-more {
+  background: var(--bg-subtle);
+  border: var(--nb-border);
+  border-radius: var(--radius-pill);
+  padding: 9px 20px;
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.activity-load-more:hover {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border-color: #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.secondary-toggle-btn {
+  border-radius: 14px;
+}
+
+.secondary-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--nb-lilac-soft);
+  border: 2px solid #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.secondary-content {
+  border-top: var(--nb-border-dashed);
+  padding-top: 16px;
+  margin-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Analytics & Reports Tab (#tab-analytics)
+   -------------------------------------------------------------------------- */
+
+#analytics-summary-banner .planning-summary-card {
+  background: var(--card-solid);
+  border: var(--nb-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--nb-shadow-md);
+}
+
+#analytics-summary-banner .planning-summary-card:nth-child(1) {
+  background: var(--nb-mint-soft);
+}
+
+#analytics-summary-banner .planning-summary-card:nth-child(2) {
+  background: var(--nb-yellow-info);
+}
+
+#analytics-summary-banner .planning-summary-card:nth-child(3) {
+  background: var(--nb-lilac-tint);
+}
+
+[data-theme="dark"] #analytics-summary-banner .planning-summary-card {
+  border-color: var(--border);
+}
+
+#category-chart-card .section-icon {
+  background: var(--nb-yellow);
+}
+
+#monthly-trend-card .section-icon {
+  background: var(--nb-lilac-soft);
+}
+
+.chart-type-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border: var(--nb-border);
+  border-radius: var(--radius-pill);
+}
+
+.chart-type-btn {
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.chart-type-btn.active {
+  background: var(--nb-yellow);
+  color: #18181B;
+  border-color: #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+  transform: none;
+}
+
+.chart-subtitle {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* Donut Chart & Category Breakdown */
+.donut-legend-item {
+  background: var(--bg-subtle);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 9px 12px;
+}
+
+.donut-legend-item:hover {
+  background: var(--card-solid);
+  border-color: var(--border);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+.donut-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px solid #18181B;
+}
+
+.donut-legend-pct,
+.chart-percent-badge {
+  background: var(--nb-yellow-info);
+  color: #18181B;
+  border: 1.5px solid #18181B;
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+.chart-bar-track {
+  height: 13px;
+  background: var(--bg-subtle);
+  border: 2px solid #18181B;
+  border-radius: var(--radius-pill);
+}
+
+.chart-bar-fill {
+  background: var(--nb-lilac);
+  border-radius: var(--radius-pill);
+}
+
+/* 6-Month Visual Vertical Bar Chart & Trend Rows */
+.trend-visual-bars {
+  background-color: var(--bg-subtle);
+  background-image: radial-gradient(var(--nb-dot-color) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+  border: var(--nb-border);
+  border-radius: 18px;
+  height: 124px;
+  padding: 16px 14px 12px;
+}
+
+.trend-v-bar {
+  width: 13px;
+  border-radius: 6px 6px 2px 2px;
+  border: 2px solid #18181B;
+}
+
+.trend-v-bar.inc {
+  background: var(--nb-mint);
+}
+
+.trend-v-bar.exp {
+  background: var(--nb-coral);
+}
+
+.trend-v-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.trend-month-row {
+  border-bottom: var(--nb-border-dashed);
+  padding: 12px 4px;
+}
+
+.trend-track {
+  height: 11px;
+  background: var(--bg-subtle);
+  border: 2px solid #18181B;
+  border-radius: var(--radius-pill);
+}
+
+.trend-fill-inc {
+  background: var(--nb-mint);
+  border-radius: var(--radius-pill);
+}
+
+.trend-fill-exp {
+  background: var(--nb-coral);
+  border-radius: var(--radius-pill);
+}
